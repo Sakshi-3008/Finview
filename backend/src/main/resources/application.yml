@@ -1,0 +1,84 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: finview-platform
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/Treasury}
+      auto-index-creation: true
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${EMAIL_USER:finview.bk@gmail.com}
+    password: ${EMAIL_PASS:sanqsklqiewfdsgj}
+    properties:
+      mail:
+        transport:
+          protocol: smtp
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            protocols: TLSv1.2 TLSv1.3
+
+finview:
+  jwt:
+    secret: ${JWT_SECRET:FinView-Unified-Platform-256Bit-JWT-Secret-Key-2026-DoNotShare}
+    expiration-ms: ${JWT_EXPIRATION_MS:28800000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:8080}
+  modules:
+    highs-url: ${HIGHS_SERVICE_URL:http://127.0.0.1:8000}
+
+# Preserved module configs
+highs:
+  service:
+    url: ${HIGHS_SERVICE_URL:http://127.0.0.1:8000}
+
+wise:
+  api:
+    token: ${WISE_API_TOKEN:}
+    profile-id: ${WISE_PROFILE_ID:}
+    base-url: ${WISE_BASE_URL:https://api.sandbox.transferwise.tech}
+sandbox:
+  provider:
+    mode: ${SANDBOX_PROVIDER_MODE:auto}
+
+security:
+  api-key-enabled: false
+  api-key: ${INTENT_SECURITY_API_KEY:}
+
+intent:
+  risk:
+    band:
+      low-max: 39
+      medium-max: 69
+      high-max: 84
+    fusion:
+      ml-weight: 0.40
+      context-weight: 0.30
+      behaviour-weight: 0.15
+      beneficiary-weight: 0.15
+    model:
+      version: "mock-heuristic-v1.0"
+      rule-version: "intent-rules-v1.0"
+    evidence:
+      sufficiency-threshold: 0.50
+      uncertainty-penalty: 10.0
+  intervention:
+    cooling-period-minutes: 15
+    max-contextual-questions: 1
+    sequential-update:
+      yes-adjustment: 18.0
+      no-adjustment: -14.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+

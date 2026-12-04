@@ -1,0 +1,22 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: liquidex-backend
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/liquidex}
+      auto-index-creation: false
+
+clerk:
+  secret-key: ${CLERK_SECRET_KEY:}
+  issuer-uri: ${CLERK_ISSUER_URI:https://dominant-piranha-9281.clerk.accounts.dev}
+  jwks-url: ${CLERK_JWKS_URL:https://dominant-piranha-9281.clerk.accounts.dev/.well-known/jwks.json}
+
+logging:
+  level:
+    root: INFO
+    com.liquidex: DEBUG

@@ -1,0 +1,13 @@
+export type Status = "SUBMITTED"|"UNDER_REVIEW"|"ANALYSIS_IN_PROGRESS"|"ANALYSIS_COMPLETED"|"PROPOSAL_DRAFT"|"PROPOSAL_APPROVED"|"CUSTOMER_REVIEW"|"CUSTOMER_ACCEPTED"|"MODIFICATION_REQUESTED"|"NEGOTIATION_IN_PROGRESS"|"PROPOSAL_DECLINED"|"PENDING_FINAL_PROCESSING"|"COMPLETED";
+export type Role="customer"|"manager";
+export type Simulation={id:string;name:string;change:string;income:number;expenses:number;obligations:number;emi:number;tenure:number;rate:number;balance:number;stress:string;risk:string;total:number};
+export type Proposal={version:number;emi:number;tenure:number;total:number;stress:string;risk:string;recovery:string;policy:string};
+export type Message={id:string|number;sender:Role;text:string;time:string;proposal?:Proposal};
+export const money=(value:number)=>`₹${Math.abs(Math.round(value)).toLocaleString("en-IN")}${value<0?" deficit":""}`;
+export const statusLabels:Record<Status,string>={SUBMITTED:"Submitted",UNDER_REVIEW:"Under Review",ANALYSIS_IN_PROGRESS:"Analysis In Progress",ANALYSIS_COMPLETED:"Analysis Completed",PROPOSAL_DRAFT:"Proposal Draft",PROPOSAL_APPROVED:"Proposal Available",CUSTOMER_REVIEW:"Customer Review",CUSTOMER_ACCEPTED:"Customer Accepted",MODIFICATION_REQUESTED:"Modification Requested",NEGOTIATION_IN_PROGRESS:"Negotiation In Progress",PROPOSAL_DECLINED:"Proposal Declined",PENDING_FINAL_PROCESSING:"Pending Final Bank Processing",COMPLETED:"Completed"};
+export const defaultProposal:Proposal={version:1,emi:15000,tenure:24,total:360000,stress:"Medium",risk:"Medium",recovery:"94%",policy:"Within Constraints"};
+export const plans:Proposal[]=[defaultProposal,{version:2,emi:13000,tenure:30,total:390000,stress:"Low",risk:"Medium",recovery:"91%",policy:"Within Constraints"},{version:3,emi:10000,tenure:36,total:360000,stress:"Low",risk:"Higher",recovery:"86%",policy:"Needs Exception"}];
+export const customer={name:"",id:"",contact:"",income:0,expenses:0,obligations:0,savings:0,emi:0,outstanding:0,rate:0,tenure:0,loan:""};
+export const requests:any[]=[];
+export const repaymentHistory:any[]=[];
+export const chartData:any[]=[];

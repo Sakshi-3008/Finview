@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { CustomerPage } from "@/features/banking/customer-pages";
+export const Route=createFileRoute("/customer/dashboard")({head:()=>({meta:[{title:"Financial Overview — Financial Decision Intelligence"},{name:"description",content:"Financial Overview in the Financial Decision Intelligence banking workspace."},{property:"og:title",content:"Financial Overview — Financial Decision Intelligence"},{property:"og:description",content:"Financial Overview in the Financial Decision Intelligence banking workspace."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:()=> <CustomerPage page="dashboard"/>});

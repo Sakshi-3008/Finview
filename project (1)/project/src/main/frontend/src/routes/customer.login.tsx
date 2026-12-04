@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { CustomerLogin } from "@/features/banking/customer-pages";
+export const Route=createFileRoute("/customer/login")({head:()=>({meta:[{title:"Customer Sign In — Financial Decision Intelligence"},{name:"description",content:"Customer Sign In in the Financial Decision Intelligence banking workspace."},{property:"og:title",content:"Customer Sign In — Financial Decision Intelligence"},{property:"og:description",content:"Customer Sign In in the Financial Decision Intelligence banking workspace."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:()=> <CustomerLogin/>});
