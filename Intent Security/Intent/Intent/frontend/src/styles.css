@@ -1,0 +1,94 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-risk-low: var(--risk-low);
+  --color-risk-low-soft: var(--risk-low-soft);
+  --color-risk-medium: var(--risk-medium);
+  --color-risk-medium-soft: var(--risk-medium-soft);
+  --color-risk-high: var(--risk-high);
+  --color-risk-high-soft: var(--risk-high-soft);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  --background: #F5F7FA;
+  --foreground: #172033;
+  --card: #FFFFFF;
+  --card-foreground: #172033;
+  --popover: #FFFFFF;
+  --popover-foreground: #172033;
+  --primary: #0B1F3A;
+  --primary-foreground: #FFFFFF;
+  --secondary: #1E4E8C;
+  --secondary-foreground: #FFFFFF;
+  --muted: #EEF2F6;
+  --muted-foreground: #667085;
+  --accent: #E2E8F0;
+  --accent-foreground: #0B1F3A;
+  --destructive: #B54747;
+  --destructive-foreground: #FFFFFF;
+  --border: #D9DEE7;
+  --input: #D9DEE7;
+  --ring: #1E4E8C;
+  
+  --risk-low: #2E7D5B;
+  --risk-low-soft: #E8F5E9;
+  --risk-medium: #B7791F;
+  --risk-medium-soft: #FFF8E1;
+  --risk-high: #B54747;
+  --risk-high-soft: #FFEBEE;
+  
+  --sidebar: #07182D;
+  --sidebar-foreground: #E2E8F0;
+  --sidebar-primary: #1E4E8C;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #0B1F3A;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #1E293B;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}

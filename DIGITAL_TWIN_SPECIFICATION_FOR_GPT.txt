@@ -1,0 +1,277 @@
+================================================================================
+FINVIEW / FDI BANKING — FINANCIAL DIGITAL TWIN & DEBT NEGOTIATION MODULE
+COMPLETE SYSTEM SPECIFICATION & ARCHITECTURE REPORT (FOR LLM / GPT REVIEW & TESTING)
+================================================================================
+
+1. OVERVIEW & PURPOSE
+--------------------------------------------------------------------------------
+The Financial Digital Twin (FDI Banking) is an institutional credit-intelligence 
+and debt restructuring engine. It bridges retail borrowers under financial stress 
+with institutional Credit Managers to simulate real-time loan restructuring 
+scenarios and conduct structured repayment negotiations.
+
+It exists in two configurations in this repository:
+1. Unified FINVIEW Platform (Primary / Active):
+   - Location: `backend/src/main/java/com/fdi/banking`
+   - Database: MongoDB Atlas (`Treasury` database)
+   - Integrated into unified Spring Boot server (Port 8080) with Multi-Tenant Bank Context (`BANK-A`, `BANK-B`).
+   - Frontend: `frontend/src/modules/digital-twin` (React 19 + TypeScript + Radix UI + Recharts)
+2. Standalone Prototype:
+   - Location: `project (1)/project/src/main/java/com/fdi/banking`
+   - Database: Relational MySQL (`financial_decision_intelligence`)
+
+--------------------------------------------------------------------------------
+2. CORE ENTITIES & DATA MODEL
+--------------------------------------------------------------------------------
+
+A. Customer (`com.fdi.banking.model.Customer`)
+   - `id`: Unique Customer ID (e.g., "CUST2001")
+   - `bankId`: Institutional tenant identifier (e.g., "BANK-A", "BANK-B")
+   - `name`: Full customer name (e.g., "Amit Sharma")
+   - `email`: Contact email (e.g., "amit@example.com")
+   - `contact`: Phone number (e.g., "+91 90000 20001")
+   - `status`: "ACTIVE", "INACTIVE", "DEFAULT"
+   - `onboardingCompleted`: boolean flag
+
+B. FinancialProfile (`com.fdi.banking.model.FinancialProfile`)
+   - `customerId`: Link to Customer
+   - `monthlyIncome`: Base monthly earned income (e.g., 75,000)
+   - `otherIncome`: Secondary monthly income (e.g., 0)
+   - `monthlyExpenses`: Recurring monthly cost of living (e.g., 32,000)
+     - Granular breakdown: rent, food, utilities, transport, healthcare, education, entertainment, other
+   - `otherObligations`: Monthly non-loan obligations (e.g., 8,000)
+     - Breakdown: family support, insurance premiums, education
+   - `savings`: Liquid savings (e.g., 100,000)
+   - `emergencyReserve`: Emergency buffer funds (e.g., 50,000)
+   - `availableBalance`: Current checking/operating cash balance
+
+C. Loan (`com.fdi.banking.model.Loan`)
+   - `loanAccount`: Account number (e.g., "LN-4829107")
+   - `customerId`: Link to Customer
+   - `outstanding`: Current principal balance (e.g., 380,000)
+   - `emi`: Current monthly installment (e.g., 22,000)
+   - `interestRate`: Annual interest rate % (e.g., 11.5%)
+   - `remainingTenure`: Remaining tenure in months (e.g., 20 months)
+   - `productType`: E.g., "Personal Loan", "Home Loan", "Business Loan"
+   - `status`: "ACTIVE", "CLOSED", "RESTRUCTURED"
+
+D. FinancialTwin (`com.fdi.banking.model.FinancialTwin`)
+   - Represents the versioned mathematical digital twin snapshot.
+   - `id`: "TWIN-<UUID>"
+   - `customerId`: Link to Customer
+   - `version`: Monotonically increasing version (1, 2, 3...)
+   - `income`, `expenses`, `otherObligations`, `savings`, `emergencyReserve`
+   - `loan`: Snapshot of current loan metrics (`outstanding`, `emi`, `interestRate`, `remainingTenure`)
+   - `financialMetrics`: Calculated health indicators (see Section 3)
+   - `state`: "ACTIVE", "ARCHIVED"
+   - `createdAt`, `updatedAt`
+
+E. NegotiationRequest (`com.fdi.banking.model.NegotiationRequest`)
+   - Represents an active debt restructuring case between customer and bank.
+   - `requestId`: Case code (e.g., "REQ2001")
+   - `customerId`: Borrower ID
+   - `creditManagerId`: Assigned bank officer (e.g., "CM2001")
+   - `bankId`: Tenant bank (e.g., "BANK-A")
+   - `loanAccount`: Targeted loan
+   - `reason`: Customer justification (e.g., "Current EMI is difficult")
+   - `requestedSupport`: Desired relief (e.g., "lower monthly EMI", "tenure extension")
+   - `status`: Lifecycle enum:
+     * `SUBMITTED`: Newly opened by customer
+     * `UNDER_REVIEW`: Credit manager is evaluating
+     * `PROPOSAL_PENDING`: Restructuring proposal offered by manager
+     * `MODIFICATION_REQUESTED`: Customer asked for revised terms
+     * `ACCEPTED`: Borrower and Bank agreed on terms
+     * `REJECTED`: Request declined
+     * `CLOSED`: Restructuring finalized
+   - `createdAt`, `updatedAt`
+
+F. RepaymentProposal (`com.fdi.banking.model.RepaymentProposal`)
+   - Structured restructuring offer.
+   - `proposalId`: "PROP-<UUID>"
+   - `requestId`: Link to NegotiationRequest
+   - `version`: Version sequence (1, 2, ...)
+   - `revisedEmi`: Proposed new monthly payment
+   - `revisedTenure`: Proposed new tenure in months
+   - `revisedRate`: Proposed new interest rate %
+   - `haircut`: Optional principal reduction amount
+   - `gracePeriodMonths`: Optional moratorium / grace period
+   - `status`: "DRAFT", "OFFERED", "ACCEPTED", "DECLINED", "SUPERSEDED"
+   - `approvalManagerId`: Manager who authorized the proposal
+
+G. Simulation (`com.fdi.banking.model.Simulation`)
+   - Saved what-if stress scenario run against the digital twin.
+   - `scenarioType`: `INCOME_CHANGE`, `EXPENSE_CHANGE`, `INTEREST_RATE_CHANGE`, `EMI_TENURE_CHANGE`, `NEW_OBLIGATION`
+   - `simulatedState`: Income, expenses, revised EMI, tenure, etc.
+   - `impact`: Disposable income delta, stress index delta, risk shift
+
+--------------------------------------------------------------------------------
+3. BUSINESS LOGIC & MATHEMATICAL CALCULATIONS
+--------------------------------------------------------------------------------
+
+A. Financial Health & Stress Analysis (`FinancialAnalysisService.java`):
+   - Total Outflows = `Monthly Expenses + Other Obligations + Total EMI`
+   - Disposable Income = `Monthly Income - Total Outflows`
+   - Debt-to-Income (DTI) Ratio = `(Total EMI / Monthly Income) * 100`
+   - Total Obligation Ratio (TOR) = `((Total EMI + Other Obligations) / Monthly Income) * 100`
+   - Savings Buffer Ratio = `Liquid Savings / Monthly Expenses`
+
+B. Risk Classification:
+   - Financial Stress Level:
+     * `LOW`: Disposable Income > 25% of Income AND DTI < 35%
+     * `MODERATE`: Disposable Income between 10% and 25% OR DTI between 35% and 50%
+     * `HIGH`: Disposable Income between 0% and 10% OR DTI between 50% and 65%
+     * `CRITICAL`: Disposable Income < 0 (Deficit) OR DTI > 65%
+   - Repayment Risk:
+     * Evaluates likelihood of default based on DTI, liquidity buffer, and cash cushion.
+
+C. Loan Amortization Formulas (`LoanCalculatorService.java`):
+   - Monthly Installment (EMI):
+     EMI = P * r * (1 + r)^n / ((1 + r)^n - 1)
+     Where:
+       P = Principal Outstanding
+       r = Annual Rate / 1200 (Monthly fractional interest rate)
+       n = Tenure in months
+   - Dynamic Tenure Calculation:
+     Given Principal P, Rate r, and Target EMI:
+     n = ln(EMI / (EMI - P * r)) / ln(1 + r)
+     (Requires validation: EMI must exceed monthly interest charges P * r)
+
+D. Simulation Scenarios:
+   1. `INCOME_CHANGE`: Multiplies base income by `(1 + percent / 100)` (e.g. -20% pay cut).
+   2. `EXPENSE_CHANGE`: Adds delta to expenses (e.g. +5,000 inflation).
+   3. `INTEREST_RATE_CHANGE`: Recomputes EMI with new interest rate over existing tenure.
+   4. `EMI_TENURE_CHANGE`: Solves for new tenure given target affordable EMI (or vice versa).
+   5. `NEW_OBLIGATION`: Adds new monthly obligation (e.g. medical bill, family support).
+
+--------------------------------------------------------------------------------
+4. SEEDED TEST DATA
+--------------------------------------------------------------------------------
+
+Customer 1 (Bank-A):
+- Customer ID: `CUST2001`
+- Name: Amit Sharma
+- Email: `amit@example.com` | Contact: `+91 90000 20001`
+- Bank: `BANK-A`
+- Monthly Income: ₹75,000
+- Monthly Expenses: ₹32,000
+- Other Obligations: ₹8,000
+- Savings: ₹100,000 | Emergency Reserve: ₹50,000
+- Active Loan: Account `LN-4829107`, Principal ₹380,000, EMI ₹22,000 @ 11.5% (20 months remaining)
+- Existing Negotiation Case: `REQ2001` (Status: `SUBMITTED`, Reason: "Current EMI is difficult")
+
+Customer 2 (Bank-B):
+- Customer ID: `CUST-B001`
+- Name: Kavita Nair
+- Bank: `BANK-B`
+- Active Loan: Account `LN-MB-99102`, Principal ₹520,000, EMI ₹29,500 @ 10.8%
+- Negotiation Case: `REQ-B001` (Status: `SUBMITTED`)
+
+Staff Accounts:
+- Credit Manager: User ID `CM2001` / Password `Priya@12345` (or Unified Manager `manager.a@finview.io` / `Password@123`)
+
+--------------------------------------------------------------------------------
+5. REST API ENDPOINTS
+--------------------------------------------------------------------------------
+
+A. Digital Twin Snapshot & History:
+   - `GET /api/digital-twins/{customerId}`
+     Returns latest FinancialTwin object including income, expenses, loan, and financialMetrics.
+   - `GET /api/digital-twins/{customerId}/history`
+     Returns versioned history of the customer's financial twin snapshots.
+   - `POST /api/digital-twins/{customerId}/simulate`
+     Body:
+     {
+       "scenarioType": "EMI_TENURE_CHANGE",
+       "emi": 15000,
+       "name": "Affordable EMI Test"
+     }
+     Returns SimulationResponse comparing Baseline vs. Simulated state & Impact.
+   - `GET /api/digital-twins/{customerId}/simulations`
+     Returns list of saved simulation runs for the customer.
+
+B. Credit Manager Case Management:
+   - `GET /api/credit-manager/negotiations`
+     Query param: `?status=SUBMITTED` (optional)
+     Returns bank-scoped list of negotiation requests.
+   - `GET /api/credit-manager/negotiations/{id}`
+     Returns full NegotiationCase (request details, chat messages, proposals, audit events).
+   - `POST /api/credit-manager/negotiations/{id}/simulate`
+     Simulates restructuring scenarios on behalf of the customer case.
+   - `POST /api/credit-manager/negotiations/{id}/proposals`
+     Body:
+     {
+       "revisedEmi": 16500.0,
+       "revisedTenure": 28,
+       "revisedRate": 10.5,
+       "gracePeriodMonths": 0,
+       "notes": "Tenure extension to reduce monthly burden"
+     }
+     Returns created RepaymentProposal (Status: OFFERED).
+   - `POST /api/credit-manager/negotiations/{id}/proposals/{version}/approve`
+     Approves proposal version.
+   - `POST /api/credit-manager/negotiations/{id}/respond`
+     Body:
+     {
+       "action": "UNDER_REVIEW",
+       "message": "We are reviewing your debt profile."
+     }
+     Transitions case status.
+   - `GET /api/credit-manager/negotiations/{id}/repayment-plans?targetEmi=16000`
+     Calculates dynamic recommended repayment candidate plans satisfying affordability bounds.
+
+C. Customer Portal Endpoints:
+   - `POST /api/negotiations`
+     Creates new debt negotiation request.
+   - `GET /api/negotiations/my-requests?customerId=CUST2001`
+     Lists customer's active cases.
+   - `POST /api/negotiations/{id}/messages`
+     Sends message in negotiation chat.
+   - `POST /api/negotiations/{id}/proposals/{version}/accept?customerId=CUST2001`
+     Customer accepts the proposed restructured terms.
+
+--------------------------------------------------------------------------------
+6. HOW TO TEST AND VERIFY
+--------------------------------------------------------------------------------
+
+Test Step 1: Start Backend
+Run:
+   cd D:\Final_Major_project_2026\Final_Major_project_2026\Fintech_MP\backend
+   java -jar target/finview-platform-1.0.0.jar
+
+Test Step 2: Login as Manager to obtain JWT
+Endpoint: POST http://localhost:8080/api/auth/login
+Body:
+{
+  "email": "manager.a@finview.io",
+  "password": "Password@123",
+  "bankId": "BANK-A"
+}
+Extract the `token` from the JSON response.
+
+Test Step 3: Fetch Digital Twin for Customer CUST2001
+Endpoint: GET http://localhost:8080/api/digital-twins/CUST2001
+Header: `Authorization: Bearer <TOKEN>`
+Expected: Returns FinancialTwin with income 75000, EMI 22000, disposableIncome 13000.
+
+Test Step 4: Run a Stress Simulation
+Endpoint: POST http://localhost:8080/api/digital-twins/CUST2001/simulate
+Header: `Authorization: Bearer <TOKEN>`
+Body:
+{
+  "scenarioType": "INCOME_CHANGE",
+  "incomeChangePercent": -25.0,
+  "name": "25% Salary Cut Test"
+}
+Expected: Simulated income drops to ₹56,250, Disposable Income goes into deficit (-₹5,750), Stress Level transitions to "CRITICAL".
+
+Test Step 5: Test UI in Browser
+Open: http://localhost:8080
+Login with: `manager.a@finview.io` / `Password@123`
+Navigate to: "Financial Digital Twin" on the sidebar (`/intelligence/digital-twin`)
+Observe:
+- Customer overview for Amit Sharma (CUST2001)
+- Active loan breakdown & cashflow chart
+- Negotiation case REQ2001 in queue
+- Interactive What-If simulation slider (reducing income or extending tenure)
+- Repayment proposal generation and live chat timeline
+================================================================================

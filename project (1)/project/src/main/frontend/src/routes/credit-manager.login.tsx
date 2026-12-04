@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { ManagerLogin } from "@/features/banking/customer-pages";
+export const Route=createFileRoute("/credit-manager/login")({head:()=>({meta:[{title:"Credit Manager Sign In — Financial Decision Intelligence"},{name:"description",content:"Credit Manager Sign In in the Financial Decision Intelligence banking workspace."},{property:"og:title",content:"Credit Manager Sign In — Financial Decision Intelligence"},{property:"og:description",content:"Credit Manager Sign In in the Financial Decision Intelligence banking workspace."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:()=> <ManagerLogin/>});

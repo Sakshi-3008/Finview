@@ -1,0 +1,43 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+*.key
+
+# Build & Dependencies
+node_modules/
+target/
+dist/
+build/
+.output/
+.nitro/
+.tanstack/
+
+# Python / Optimization Microservice
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Java / Maven / Gradle
+*.jar
+*.war
+*.class
+.mvn/timing.properties
+dependency-reduced-pom.xml
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+hs_err_pid*
+

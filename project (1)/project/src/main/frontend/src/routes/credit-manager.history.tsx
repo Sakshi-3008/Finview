@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { ManagerPage } from "@/features/banking/manager-pages";
+export const Route=createFileRoute("/credit-manager/history")({head:()=>({meta:[{title:"Request History — Financial Decision Intelligence"},{name:"description",content:"Request History in the Financial Decision Intelligence banking workspace."},{property:"og:title",content:"Request History — Financial Decision Intelligence"},{property:"og:description",content:"Request History in the Financial Decision Intelligence banking workspace."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:()=> <ManagerPage page="history"/>});

@@ -1,0 +1,148 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: intent-security-service
+  data:
+    mongodb:
+      uri: mongodb+srv://sayaliwagh612_db_user:YR8NviecVgoBqAYA@cluster0.mekirjk.mongodb.net/intent_security_db?retryWrites=true&w=majority
+      database: intent_security_db
+      auto-index-creation: true
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+
+# ============================================================================
+#  Intent Security — Risk Configuration
+#  All thresholds and weights are calibratable here without code changes.
+# ============================================================================
+intent:
+  risk:
+    # Risk band thresholds (intentRiskScore 0–100)
+    low-threshold: 30
+    medium-threshold: 60
+    high-threshold: 80
+    critical-threshold: 90
+
+    # Statistical sub-thresholds
+    high-amount-deviation-threshold: 0.50
+    high-balance-ratio-threshold: 0.70
+    high-confirmation-time-deviation-threshold: 0.60
+    high-velocity-threshold: 5
+
+    # Beneficiary sub-thresholds
+    high-beneficiary-risk-score-threshold: 0.60
+    high-new-sender-ratio-threshold: 0.75
+    high-beneficiary-velocity-threshold: 10
+
+    # Fusion weights (must sum to 1.0)
+    ml-weight: 0.35
+    statistical-weight: 0.25
+    context-weight: 0.25
+    beneficiary-weight: 0.15
+
+    # Context risk scoring knobs
+    context-base-score: 25
+    context-score-per-additional-indicator: 12
+    safe-account-urgency-boost: 20
+    authority-external-instruction-boost: 15
+
+    # Versioning & features
+    model-version: "mock-heuristic-v1.0"
+    rule-version: "rules-v1.0"
+    use-onnx: true
+
+  intervention:
+    # Risk band thresholds for intervention selection
+    medium-risk-threshold: 30
+    high-risk-auto-hold-threshold: 80
+    uncertain-band-lower: 30
+    uncertain-band-upper: 80
+
+    # Question templates
+    questions:
+      AUTHORITY_VERIFICATION_CHECK: >
+        Has anyone claiming to represent your bank, police, government,
+        or another organisation asked you to make this payment?
+      SAFE_ACCOUNT_CHECK: >
+        Has anyone told you that your current account or money is unsafe
+        and that you need to transfer it to another account?
+      EXTERNAL_INSTRUCTION_CHECK: >
+        Is another person currently instructing or guiding you to make
+        this payment?
+      INVESTMENT_CONTEXT_CHECK: >
+        Are you making this payment because someone or a platform recently
+        promised you an investment opportunity or financial return?
+      EMERGENCY_STORY_CHECK: >
+        Did you receive a message about a family emergency or urgent situation
+        that prompted you to initiate this payment?
+      GENERAL_SCAM_AWARENESS_CHECK: >
+        Before proceeding, please confirm: are you making this payment entirely
+        of your own free will, and not because of any pressure, urgency,
+        or instruction from another person?
+      INVOICE_REDIRECTION_CHECK: >
+        Have you recently received a message asking you to change the account
+        details or bank account number for this payment?
+
+    # Risk delta applied when customer answers YES
+    yes-delta:
+      AUTHORITY_VERIFICATION_CHECK: 30
+      SAFE_ACCOUNT_CHECK: 28
+      EXTERNAL_INSTRUCTION_CHECK: 22
+      INVESTMENT_CONTEXT_CHECK: 20
+      EMERGENCY_STORY_CHECK: 18
+      GENERAL_SCAM_AWARENESS_CHECK: 15
+      INVOICE_REDIRECTION_CHECK: 25
+
+    # Risk delta applied when customer answers NO
+    no-delta:
+      AUTHORITY_VERIFICATION_CHECK: -15
+      SAFE_ACCOUNT_CHECK: -12
+      EXTERNAL_INSTRUCTION_CHECK: -15
+      INVESTMENT_CONTEXT_CHECK: -10
+      EMERGENCY_STORY_CHECK: -10
+      GENERAL_SCAM_AWARENESS_CHECK: -20
+      INVOICE_REDIRECTION_CHECK: -12
+
+# ============================================================================
+#  Logging
+# ============================================================================
+logging:
+  level:
+    root: INFO
+    com.intentsecurity: DEBUG
+    org.springframework.data.mongodb: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# ============================================================================
+#  Actuator & Security
+# ============================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Intent Security Service
+    version: 0.1.0-SNAPSHOT
+    description: >
+      B2B pre-payment fraud and APP scam detection engine.
+      Provides real-time intent risk scoring and targeted intervention selection.
+
+security:
+  api-key-enabled: false
+  api-key: test-bank-key-12345

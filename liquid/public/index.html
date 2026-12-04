@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIQUIDEX Treasury Platform</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root { --navy:#0b1f3a; --navy2:#12345b; --blue:#1e5aa8; --bg:#f3f6fa; --white:#fff; --border:#d8e0ea; --text:#172b4d; --muted:#6b7c93; --green:#16845b; --red:#c0392b; --amber:#b7791f; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial, sans-serif; background:var(--bg); color:var(--text); }
+    .layout { display:flex; min-height:100vh; }
+    aside { width:245px; background:var(--navy); color:white; padding:24px 16px; }
+    .logo { font-size:25px; font-weight:bold; letter-spacing:1px; margin-bottom:8px; }
+    .subtitle { color:#b9c9dc; font-size:12px; margin-bottom:32px; }
+    .nav-item { padding:13px 12px; margin:5px 0; border-radius:5px; cursor:pointer; color:#dce7f5; }
+    .nav-item:hover,.nav-item.active { background:var(--navy2); }
+    main { flex:1; padding:26px; min-width:0; }
+    .top { display:flex; justify-content:space-between; gap:15px; align-items:center; margin-bottom:24px; }
+    h1 { margin:0 0 6px; font-size:26px; }
+    h2 { font-size:19px; margin:0; }
+    .muted { color:var(--muted); font-size:13px; }
+    button { border:0; border-radius:4px; padding:11px 15px; cursor:pointer; background:var(--blue); color:white; font-weight:bold; }
+    button.secondary { background:white; color:var(--navy); border:1px solid var(--border); }
+    button.danger { background:var(--red); }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:15px; margin-bottom:20px; }
+    .card,.panel { background:white; border:1px solid var(--border); border-radius:6px; padding:18px; }
+    .card-label { color:var(--muted); font-size:12px; margin-bottom:10px; }
+    .card-value { font-size:25px; font-weight:bold; }
+    .grid2 { display:grid; grid-template-columns:1.2fr 1fr; gap:18px; }
+    .panel { margin-bottom:18px; overflow:auto; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:15px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { padding:11px 8px; border-bottom:1px solid #e6ebf1; text-align:left; white-space:nowrap; }
+    th { color:var(--muted); font-size:12px; }
+    .pill { display:inline-block; padding:4px 8px; border-radius:12px; font-size:11px; font-weight:bold; }
+    .safe,.pass { background:#e1f5ec; color:var(--green); }
+    .deficit,.breach { background:#fde8e6; color:var(--red); }
+    .warning { background:#fff3cd; color:var(--amber); }
+    .section { display:none; }
+    .section.active { display:block; }
+    .form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    input,select { width:100%; padding:10px; border:1px solid var(--border); border-radius:4px; background:white; }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:5px; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .recommendation { padding:12px; border:1px solid var(--border); margin:8px 0; border-radius:4px; background:#f8fafc; }
+    .metric-line { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #edf1f5; }
+    canvas { max-height:290px; }
+    @media(max-width:1100px) { .cards{grid-template-columns:repeat(2,1fr)} .grid2{grid-template-columns:1fr} }
+    @media(max-width:700px) { .layout{display:block} aside{width:100%} .cards{grid-template-columns:1fr} .form-grid{grid-template-columns:1fr} main{padding:15px} }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="logo">LIQUIDEX</div>
+    <div class="subtitle">Treasury Decision Platform</div>
+    <div class="nav-item active" data-section="control">Liquidity Control Center</div>
+    <div class="nav-item" data-section="monitor">Liquidity Monitor</div>
+    <div class="nav-item" data-section="forecast">Cash Flow Forecast</div>
+    <div class="nav-item" data-section="optimization">Optimization Center</div>
+    <div class="nav-item" data-section="scenario">Scenario Lab</div>
+    <div class="nav-item" data-section="funding">Funding & Investments</div>
+    <div class="nav-item" data-section="history">Decision History</div>
+    <div class="nav-item" data-section="risk">Risk & Policy</div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h1 id="pageTitle">Liquidity Control Center</h1>
+        <div class="muted">Prototype environment · Data is simulated</div>
+      </div>
+      <div class="actions">
+        <button class="secondary" onclick="loadAll()">Refresh</button>
+        <button onclick="runOptimization()">Run Optimization</button>
+      </div>
+    </div>
+
+    <section id="control" class="section active">
+      <div class="cards">
+        <div class="card"><div class="card-label">Total Cash</div><div class="card-value" id="totalCash">—</div></div>
+        <div class="card"><div class="card-label">Required Liquidity</div><div class="card-value" id="requiredLiquidity">—</div></div>
+        <div class="card"><div class="card-label">Projected Surplus</div><div class="card-value" id="projectedSurplus">—</div></div>
+        <div class="card"><div class="card-label">Policy Breaches</div><div class="card-value" id="breachCount">—</div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><div class="panel-head"><h2>Liquidity Snapshot</h2></div><canvas id="branchChart"></canvas></div>
+        <div class="panel"><div class="panel-head"><h2>System Summary</h2></div><div id="summaryText"></div></div>
+      </div>
+    </section>
+
+    <section id="monitor" class="section">
+      <div class="panel"><div class="panel-head"><h2>Branch Liquidity Monitor</h2></div><table><thead><tr><th>Branch</th><th>Cash</th><th>Minimum</th><th>Surplus/Deficit</th><th>Status</th></tr></thead><tbody id="branchTable"></tbody></table></div>
+    </section>
+
+    <section id="forecast" class="section">
+      <div class="panel"><div class="panel-head"><h2>14-Day Liquidity Forecast</h2></div><canvas id="forecastChart"></canvas></div>
+    </section>
+
+    <section id="optimization" class="section">
+      <div class="panel">
+        <div class="panel-head"><h2>Optimization Center</h2><span class="muted" id="optimizationMode">Not executed</span></div>
+        <p class="muted">The backend uses the local demo optimizer unless an external optimization API is configured in .env.</p>
+        <button onclick="runOptimization()">Execute Model</button>
+        <div id="recommendations"></div>
+        <div id="optimizationConstraints"></div>
+      </div>
+    </section>
+
+    <section id="scenario" class="section">
+      <div class="panel">
+        <div class="panel-head"><h2>Scenario Lab</h2></div>
+        <div class="form-grid">
+          <div><label>Withdrawal shock (Cr)</label><input id="withdrawalShock" type="number" value="0" /></div>
+          <div><label>Funding cost change (%)</label><input id="fundingCostChange" type="number" value="0" step="0.1" /></div>
+          <div><label>FX shock (Cr)</label><input id="fxShock" type="number" value="0" /></div>
+        </div>
+        <br /><button onclick="runScenario()">Run Scenario</button>
+        <div id="scenarioOutput"></div>
+      </div>
+    </section>
+
+    <section id="funding" class="section">
+      <div class="grid2">
+        <div class="panel"><h2>Funding Sources</h2><div class="metric-line"><span>Market Repo</span><b>₹150 Cr</b></div><div class="metric-line"><span>Emergency Borrowing</span><b>₹0 Cr</b></div><div class="metric-line"><span>Internal Transfer Capacity</span><b>₹500 Cr</b></div></div>
+        <div class="panel"><h2>Investments</h2><div class="metric-line"><span>T-Bills</span><b>₹320 Cr</b></div><div class="metric-line"><span>Money Market Fund</span><b>₹180 Cr</b></div><div class="metric-line"><span>Illustrative Repo Cost</span><b>6.8%</b></div></div>
+      </div>
+    </section>
+
+    <section id="history" class="section">
+      <div class="panel"><h2>Decision History</h2><p class="muted">Runs are kept in the browser for this prototype.</p><table><thead><tr><th>Time</th><th>Mode</th><th>Transfers</th><th>Cost</th></tr></thead><tbody id="historyTable"></tbody></table></div>
+    </section>
+
+    <section id="risk" class="section">
+      <div class="panel">
+        <div class="panel-head"><h2>Risk & Policy — Constraint CRUD</h2><button onclick="openAddForm()">Add Constraint</button></div>
+        <div id="constraintForm" style="display:none" class="panel">
+          <h3 id="formTitle">Add Constraint</h3>
+          <div class="form-grid">
+            <div><label>Code</label><input id="cCode" /></div>
+            <div><label>Name</label><input id="cName" /></div>
+            <div><label>Type</label><input id="cType" value="LIQUIDITY" /></div>
+            <div><label>Variable</label><input id="cVariable" /></div>
+            <div><label>Operator</label><select id="cOperator"><option value=">=">>=</option><option value="<="><=</option></select></div>
+            <div><label>Limit</label><input id="cLimit" type="number" /></div>
+            <div><label>Unit</label><input id="cUnit" value="Cr" /></div>
+            <div><label>Severity</label><select id="cSeverity"><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></div>
+          </div><br />
+          <div class="actions"><button onclick="saveConstraint()">Save</button><button class="secondary" onclick="closeForm()">Cancel</button></div>
+        </div>
+        <table><thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Rule</th><th>Limit</th><th>Severity</th><th>Actions</th></tr></thead><tbody id="constraintTable"></tbody></table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let constraints = [];
+let editingCode = null;
+let branchChart, forecastChart;
+let history = JSON.parse(localStorage.getItem("liquidexHistory") || "[]");
+
+const money = value => `₹${Number(value).toFixed(2)} Cr`;
+
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    item.classList.add("active");
+    document.getElementById(item.dataset.section).classList.add("active");
+    document.getElementById("pageTitle").textContent = item.textContent;
+    if (item.dataset.section === "risk") loadConstraints();
+  });
+});
+
+async function loadAll() {
+  const [summary, branches, forecast] = await Promise.all([
+    fetch("/api/summary").then(r => r.json()),
+    fetch("/api/branches").then(r => r.json()),
+    fetch("/api/forecast").then(r => r.json())
+  ]);
+
+  document.getElementById("totalCash").textContent = money(summary.totalCash);
+  document.getElementById("requiredLiquidity").textContent = money(summary.totalMinimumLiquidity);
+  document.getElementById("projectedSurplus").textContent = money(summary.projectedSurplus);
+  document.getElementById("breachCount").textContent = summary.breaches;
+
+  document.getElementById("summaryText").innerHTML = `
+    <div class="metric-line"><span>Active constraints</span><b>${summary.activeConstraints}</b></div>
+    <div class="metric-line"><span>Open alerts</span><b>${summary.alerts}</b></div>
+    <div class="metric-line"><span>Environment</span><b>Simulation</b></div>
+    <div class="metric-line"><span>Optimization</span><b>Local / External API</b></div>`;
+
+  document.getElementById("branchTable").innerHTML = branches.branches.map(b => {
+    const diff = b.cash - b.minimum;
+    return `<tr><td>${b.name}</td><td>${money(b.cash)}</td><td>${money(b.minimum)}</td><td>${money(diff)}</td><td><span class="pill ${diff >= 0 ? "safe" : "deficit"}">${diff >= 0 ? "SAFE" : "DEFICIT"}</span></td></tr>`;
+  }).join("");
+
+  if (branchChart) branchChart.destroy();
+  branchChart = new Chart(document.getElementById("branchChart"), {
+    type:"bar",
+    data:{ labels:branches.branches.map(b=>b.name), datasets:[
+      {label:"Cash",data:branches.branches.map(b=>b.cash)},
+      {label:"Minimum",data:branches.branches.map(b=>b.minimum)}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false}
+  });
+
+  if (forecastChart) forecastChart.destroy();
+  forecastChart = new Chart(document.getElementById("forecastChart"), {
+    type:"line",
+    data:{labels:forecast.forecast.map(x=>x.day),datasets:[
+      {label:"Projected Liquidity",data:forecast.forecast.map(x=>x.projected),tension:.25},
+      {label:"Minimum Buffer",data:forecast.forecast.map(x=>x.minimum),borderDash:[5,5],tension:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false}
+  });
+}
+
+async function runOptimization(scenario = {}) {
+  const result = await fetch("/api/optimize", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({scenario})
+  }).then(r=>r.json());
+
+  document.getElementById("optimizationMode").textContent = result.mode || "Completed";
+  document.getElementById("recommendations").innerHTML =
+    `<h3>Recommendations</h3>` +
+    (result.recommendations?.length ? result.recommendations.map(r => `<div class="recommendation"><b>${r.from} → ${r.to}</b><br />Amount: <b>${money(r.amount)}</b><br />Cost: ${money(r.cost)}<br /><span class="muted">${r.reason}</span></div>`).join("") : "<p>No transfers required.</p>") +
+    `<p><b>Total transfer cost:</b> ${money(result.totalTransferCost || 0)}</p>`;
+
+  document.getElementById("optimizationConstraints").innerHTML =
+    `<h3>Constraint Evaluation</h3><table><thead><tr><th>Code</th><th>Constraint</th><th>Value</th><th>Limit</th><th>Status</th></tr></thead><tbody>` +
+    (result.evaluatedConstraints || []).map(c => `<tr><td>${c.code}</td><td>${c.name}</td><td>${c.sampleValue}</td><td>${c.operator} ${c.limit}</td><td><span class="pill ${c.status === "PASS" ? "pass" : "breach"}">${c.status}</span></td></tr>`).join("") +
+    `</tbody></table>`;
+
+  history.unshift({time:new Date().toLocaleString(),mode:result.mode,transfers:result.recommendations?.length || 0,cost:result.totalTransferCost || 0});
+  history = history.slice(0,20);
+  localStorage.setItem("liquidexHistory", JSON.stringify(history));
+  renderHistory();
+}
+
+function runScenario() {
+  runOptimization({
+    withdrawalShock:Number(document.getElementById("withdrawalShock").value || 0),
+    fundingCostChange:Number(document.getElementById("fundingCostChange").value || 0),
+    fxShock:Number(document.getElementById("fxShock").value || 0)
+  }).then(() => {
+    document.getElementById("scenarioOutput").innerHTML = "<p class='safe pill'>Scenario executed. Open Optimization Center to inspect the result.</p>";
+  });
+}
+
+function renderHistory() {
+  document.getElementById("historyTable").innerHTML = history.map(h => `<tr><td>${h.time}</td><td>${h.mode}</td><td>${h.transfers}</td><td>${money(h.cost)}</td></tr>`).join("");
+}
+
+async function loadConstraints() {
+  const result = await fetch("/api/constraints").then(r => r.json());
+  constraints = result.constraints;
+  document.getElementById("constraintTable").innerHTML = constraints.map(c => `
+    <tr><td>${c.code}</td><td>${c.name}</td><td>${c.type}</td><td>${c.variable} ${c.operator}</td><td>${c.limit} ${c.unit || ""}</td><td>${c.severity}</td>
+    <td><button class="secondary" onclick="editConstraint('${c.code}')">Edit</button> <button class="danger" onclick="deleteConstraint('${c.code}')">Delete</button></td></tr>`).join("");
+}
+
+function openAddForm() {
+  editingCode = null;
+  document.getElementById("formTitle").textContent = "Add Constraint";
+  document.querySelectorAll("#constraintForm input").forEach(i => i.value = "");
+  document.getElementById("cType").value = "LIQUIDITY";
+  document.getElementById("cUnit").value = "Cr";
+  document.getElementById("constraintForm").style.display = "block";
+}
+
+function closeForm() { document.getElementById("constraintForm").style.display = "none"; }
+
+function editConstraint(code) {
+  const c = constraints.find(x => x.code === code);
+  if (!c) return;
+  editingCode = code;
+  document.getElementById("formTitle").textContent = "Edit Constraint";
+  document.getElementById("cCode").value = c.code;
+  document.getElementById("cCode").disabled = true;
+  document.getElementById("cName").value = c.name;
+  document.getElementById("cType").value = c.type;
+  document.getElementById("cVariable").value = c.variable;
+  document.getElementById("cOperator").value = c.operator;
+  document.getElementById("cLimit").value = c.limit;
+  document.getElementById("cUnit").value = c.unit || "";
+  document.getElementById("cSeverity").value = c.severity;
+  document.getElementById("constraintForm").style.display = "block";
+}
+
+async function saveConstraint() {
+  const payload = {
+    code:document.getElementById("cCode").value.trim(),
+    name:document.getElementById("cName").value.trim(),
+    type:document.getElementById("cType").value.trim(),
+    variable:document.getElementById("cVariable").value.trim(),
+    operator:document.getElementById("cOperator").value,
+    limit:Number(document.getElementById("cLimit").value),
+    unit:document.getElementById("cUnit").value.trim(),
+    severity:document.getElementById("cSeverity").value,
+    enabled:true
+  };
+
+  const url = editingCode ? `/api/constraints/${editingCode}` : "/api/constraints";
+  const method = editingCode ? "PUT" : "POST";
+  const response = await fetch(url,{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const result = await response.json();
+  if (!response.ok) return alert(result.message || "Unable to save constraint");
+  document.getElementById("cCode").disabled = false;
+  closeForm();
+  loadConstraints();
+}
+
+async function deleteConstraint(code) {
+  if (!confirm(`Delete ${code}?`)) return;
+  await fetch(`/api/constraints/${code}`,{method:"DELETE"});
+  loadConstraints();
+}
+
+renderHistory();
+loadAll();
+</script>
+</body>
+</html>

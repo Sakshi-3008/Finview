@@ -1,0 +1,14 @@
+{
+  "objective": "MAX",
+  "variables": ["Cash", "TBill"],
+  "coefficients": [6.0, 6.85],
+  "constraints": [
+    {
+      "coefficients": [1, 1],
+      "operator": "<=",
+      "rhs": 1000
+    }
+  ],
+  "lower_bounds": [0, 0],
+  "upper_bounds": [700, 600]
+}

@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { ManagerPage } from "@/features/banking/manager-pages";
+export const Route=createFileRoute("/credit-manager/dashboard")({head:()=>({meta:[{title:"Credit Manager Dashboard — Financial Decision Intelligence"},{name:"description",content:"Credit Manager Dashboard in the Financial Decision Intelligence banking workspace."},{property:"og:title",content:"Credit Manager Dashboard — Financial Decision Intelligence"},{property:"og:description",content:"Credit Manager Dashboard in the Financial Decision Intelligence banking workspace."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:()=> <ManagerPage page="dashboard"/>});

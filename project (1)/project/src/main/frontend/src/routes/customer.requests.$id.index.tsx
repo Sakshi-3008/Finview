@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { CustomerPage } from "@/features/banking/customer-pages";
+export const Route=createFileRoute("/customer/requests/$id/")({head:()=>({meta:[{title:"Repayment Request — Financial Decision Intelligence"},{name:"description",content:"Repayment Request in the Financial Decision Intelligence banking workspace."},{property:"og:title",content:"Repayment Request — Financial Decision Intelligence"},{property:"og:description",content:"Repayment Request in the Financial Decision Intelligence banking workspace."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:()=>{const {id}=Route.useParams();return <CustomerPage page="request-detail" requestId={id}/>;}});
