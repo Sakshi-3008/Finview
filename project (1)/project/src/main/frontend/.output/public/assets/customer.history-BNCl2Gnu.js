@@ -1,0 +1,1 @@
+import{f as e}from"./store-CcaUe_2w.js";import{n as t}from"./customer-pages-RxAYW89m.js";var n=e(),r=()=>(0,n.jsx)(t,{page:`history`});export{r as component};

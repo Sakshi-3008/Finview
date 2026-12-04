@@ -1,0 +1,1 @@
+import{f as e}from"./store-CcaUe_2w.js";import{t}from"./manager-pages-DOFdKfBo.js";var n=e(),r=()=>(0,n.jsx)(t,{page:`dashboard`});export{r as component};

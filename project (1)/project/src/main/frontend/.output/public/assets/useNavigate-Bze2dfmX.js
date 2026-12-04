@@ -1,0 +1,1 @@
+import{j as e}from"./api-BIZzNT2u.js";import{J as t,c as n}from"./store-CcaUe_2w.js";var r=e(t(),1);function i(e){let t=n();return r.useCallback(n=>t.navigate({...n,from:n.from??e?.from}),[e?.from,t])}export{i as t};

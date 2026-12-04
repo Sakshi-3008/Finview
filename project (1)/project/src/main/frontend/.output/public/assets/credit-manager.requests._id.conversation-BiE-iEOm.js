@@ -1,0 +1,1 @@
+import{f as e}from"./store-CcaUe_2w.js";import{t}from"./credit-manager.requests._id.conversation-Dyg_iv5o.js";import{t as n}from"./manager-pages-DOFdKfBo.js";var r=e(),i=()=>{let{id:e}=t.useParams();return(0,r.jsx)(n,{page:`conversation`,requestId:e})};export{i as component};

@@ -1,0 +1,1 @@
+import{f as e}from"./store-CcaUe_2w.js";import{t}from"./customer.requests._id.conversation-e-n3s_J4.js";import{n}from"./customer-pages-RxAYW89m.js";var r=e(),i=()=>{let{id:e}=t.useParams();return(0,r.jsx)(n,{page:`conversation`,requestId:e})};export{i as component};

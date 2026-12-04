@@ -1,0 +1,1 @@
+import{f as e}from"./store-CcaUe_2w.js";import{t}from"./credit-manager.requests._id.scenarios-CwGHE1qG.js";import{t as n}from"./manager-pages-DOFdKfBo.js";var r=e(),i=()=>{let{id:e}=t.useParams();return(0,r.jsx)(n,{page:`scenarios`,requestId:e})};export{i as component};
